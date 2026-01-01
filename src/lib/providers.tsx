@@ -35,42 +35,23 @@ export function useLanguage() {
     return context;
 }
 
-// Theme Provider
-type Theme = "light" | "dark";
+// Theme Provider - Dark mode only
+type Theme = "dark";
 
 type ThemeContextType = {
     theme: Theme;
-    setTheme: (theme: Theme) => void;
-    toggleTheme: () => void;
 };
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-    const [theme, setTheme] = useState<Theme>("light");
-    const [mounted, setMounted] = useState(false);
-
     useEffect(() => {
-        setMounted(true);
-        // Check system preference on mount
-        const stored = localStorage.getItem("theme") as Theme | null;
-        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        const initial = stored || (prefersDark ? "dark" : "light");
-        setTheme(initial);
-        document.documentElement.setAttribute("data-theme", initial);
+        // Always use dark mode
+        document.documentElement.setAttribute("data-theme", "dark");
     }, []);
 
-    useEffect(() => {
-        if (mounted) {
-            document.documentElement.setAttribute("data-theme", theme);
-            localStorage.setItem("theme", theme);
-        }
-    }, [theme, mounted]);
-
-    const toggleTheme = () => setTheme((t) => (t === "light" ? "dark" : "light"));
-
     return (
-        <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+        <ThemeContext.Provider value={{ theme: "dark" }}>
             {children}
         </ThemeContext.Provider>
     );
